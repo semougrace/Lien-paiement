@@ -2,13 +2,15 @@
 const express = require('express');
 const mysql = require('mysql2');
 const bodyParser = require('body-parser');
+const cors = require('cors');
+require('dotenv').config();
 
 // Import du contrôleur postclient
 const postClientController = require('../controllers/postclient');
 
 // Création de l'application Express
 const app = express();
-const port = 3000;
+const port = 5000;
 
 // Middleware pour analyser les corps de requête JSON
 app.use(bodyParser.json());
@@ -41,29 +43,16 @@ connection.connect(error => {
   
   console.log('Connexion à la base de données MySQL réussie !');
 
-//   // Une route simple pour vérifier que le serveur fonctionne
-//   app.get('/', (req, res) => {
-//     res.send('Bonjour depuis le serveur back-end, connecté à MySQL !');
-//   });
+
 
   
   // Utilise le contrôleur pour gérer la route POST /clients
   app.post('/clients', postClientController(connection));
+  app.use('/api/payments', require('./routes/payments'));
+
 
   // Lancer le serveur et écouter les requêtes sur le port spécifié
   app.listen(port, () => {
     console.log(`Le serveur back-end écoute sur le port ${port}`);
   });
 });
-// ```
-// eof
-// ---
-// ### Explication
-// * **`mysql.createConnection(...)`** : Cette ligne crée la configuration de votre connexion à la base de données. Vous devez obligatoirement remplacer les valeurs pour `user`, `password` et `database` par les vôtres.
-// * **`connection.connect()`** : Cette fonction tente d'établir la connexion. Si une erreur survient, elle est affichée dans la console. Si la connexion est un succès, le serveur Express est lancé.
-
-// ### Lancer le serveur
-// Pour tester si la connexion fonctionne, assurez-vous que votre serveur MySQL est démarré, puis lancez le serveur Node.js avec la commande suivante :
-
-// ```bash
-// node server.js
